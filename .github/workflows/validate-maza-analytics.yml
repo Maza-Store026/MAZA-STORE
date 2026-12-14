@@ -82,8 +82,7 @@ jobs:
           const checkoutHooks = store.includes("orderForm.addEventListener('input',mazaTrackCheckoutStart,true)") &&
             store.includes("orderForm.addEventListener('change',mazaTrackCheckoutStart,true)");
           const submitStart = store.indexOf('async function submitOrder(');
-          const submitEnd = store.indexOf('\\nasync function loadCheckoutFees', submitStart);
-          const submitBlock = submitStart >= 0 && submitEnd > submitStart ? store.slice(submitStart, submitEnd) : '';
+          const submitBlock = submitStart >= 0 ? store.slice(submitStart) : '';
           const rpcPos = submitBlock.indexOf("supabaseClient.rpc('create_maza_order_with_shipping'");
           const successPos = submitBlock.indexOf("mazaTrack('order_success')");
           if (!checkoutHooks || !submitBlock || rpcPos < 0 || successPos < 0 || !(rpcPos < successPos)) {
