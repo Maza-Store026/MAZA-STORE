@@ -78,15 +78,16 @@ jobs:
               failed = true;
             }
           }
-          // Ensure purchase events are placed around the real order RPC, not merely present as strings.
+          // Checkout-start is logged on first form interaction; order-success only after the shipping-aware order RPC succeeds.
+          const checkoutHooks = store.includes("orderForm.addEventListener('input',mazaTrackCheckoutStart,true)") &&
+            store.includes("orderForm.addEventListener('change',mazaTrackCheckoutStart,true)");
           const submitStart = store.indexOf('async function submitOrder(');
-          const submitEnd = store.indexOf('\nfunction toggleLang', submitStart);
+          const submitEnd = store.indexOf('\\nasync function loadCheckoutFees', submitStart);
           const submitBlock = submitStart >= 0 && submitEnd > submitStart ? store.slice(submitStart, submitEnd) : '';
-          const rpcPos = submitBlock.indexOf("supabaseClient.rpc('create_maza_order'");
-          const checkoutPos = submitBlock.indexOf("mazaTrack('checkout_start')");
+          const rpcPos = submitBlock.indexOf("supabaseClient.rpc('create_maza_order_with_shipping'");
           const successPos = submitBlock.indexOf("mazaTrack('order_success')");
-          if (!submitBlock || rpcPos < 0 || checkoutPos < 0 || successPos < 0 || !(checkoutPos < rpcPos && rpcPos < successPos)) {
-            console.error('FAIL order analytics must record checkout before the order RPC and success only after it');
+          if (!checkoutHooks || !submitBlock || rpcPos < 0 || successPos < 0 || !(rpcPos < successPos)) {
+            console.error('FAIL checkout-start must be logged on first form interaction and order-success only after successful order RPC');
             failed = true;
           }
           if (failed) process.exit(1);
