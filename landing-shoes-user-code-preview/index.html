@@ -134,7 +134,8 @@ function makeOpts(box,list,key){list.forEach(function(v){var d=document.createEl
 makeOpts($("colors1"),CONFIG.COLORS,"color1");makeOpts($("sizes1"),CONFIG.SIZES,"size1");makeOpts($("colors2"),CONFIG.COLORS,"color2");makeOpts($("sizes2"),CONFIG.SIZES,"size2");
 WILAYAS.forEach(function(w,i){var o=document.createElement("option");o.value=w;o.textContent=(i+1<10?"0":"")+(i+1)+" - "+w;$("wilaya").appendChild(o)});
 function clearSecondSelection(){state.color2="";state.size2="";["colors2","sizes2"].forEach(function(id){Array.from($(id).children).forEach(function(btn){btn.classList.remove("on")})})}
-function updateOfferUI(){var isPair=state.offer===2;var box=$("secondBox");box.classList.toggle("show",isPair);box.hidden=!isPair;document.querySelectorAll(".offer").forEach(function(x){x.classList.toggle("on",Number(x.dataset.offer)===state.offer)});if(!isPair)clearSecondSelection();}\ndocument.querySelectorAll(".offer").forEach(function(el){el.onclick=function(){state.offer=Number(el.dataset.offer);updateOfferUI();calc()}});
+function updateOfferUI(){var isPair=state.offer===2;var box=$("secondBox");box.classList.toggle("show",isPair);box.hidden=!isPair;document.querySelectorAll(".offer").forEach(function(x){x.classList.toggle("on",Number(x.dataset.offer)===state.offer)});if(!isPair)clearSecondSelection();}
+document.querySelectorAll(".offer").forEach(function(el){el.onclick=function(){state.offer=Number(el.dataset.offer);updateOfferUI();calc()}});
 updateOfferUI();
 function shipType(){return document.querySelector('input[name=ship]:checked').value}
 function homePrice(){var w=$("wilaya").value;return w&&CONFIG.HOME_BY_WILAYA[w]!=null?CONFIG.HOME_BY_WILAYA[w]:CONFIG.HOME_DELIVERY}
