@@ -19,7 +19,7 @@ jobs:
           node <<'NODE'
           const fs = require('node:fs');
           const vm = require('node:vm');
-          const files = ['index.html', 'maza-admin-app/index.html'];
+          const files = ['index.html', 'landing-shoes/index.html', 'maza-admin-app/index.html'];
           let failed = false;
           for (const file of files) {
             const html = fs.readFileSync(file, 'utf8');
@@ -41,6 +41,7 @@ jobs:
             console.log('CHECKED ' + file + ': ' + scripts.length + ' inline script(s)');
           }
           const store = fs.readFileSync('index.html', 'utf8');
+          const landing = fs.readFileSync('landing-shoes/index.html', 'utf8');
           const admin = fs.readFileSync('maza-admin-app/index.html', 'utf8');
           for (const token of ['mazaEphemeralSessionId', 'log_maza_analytics_event', 'page_view', 'product_view', 'add_to_cart', 'checkout_start', 'order_success']) {
             if (!store.includes(token)) {
@@ -48,7 +49,13 @@ jobs:
               failed = true;
             }
           }
-          for (const token of ['maza_analytics_events', 'anPageViews', 'anPeakHours', 'anWeeklyReport', 'anFunnel', 'anStockAlerts', 'anOrderStatuses', 'anReturning', 'anCampaigns']) {
+          for (const token of ["mazaTrack('buy_now_click')", "function goOrder()", 'PRODUCT_ID']) {
+            if (!landing.includes(token)) {
+              console.error('FAIL landing page missing buy-now analytics token: ' + token);
+              failed = true;
+            }
+          }
+          for (const token of ['maza_analytics_events', 'buy_now_click', 'anPageViews', 'anPeakHours', 'anWeeklyReport', 'anFunnel', 'anStockAlerts', 'anOrderStatuses', 'anReturning', 'anCampaigns']) {
             if (!admin.includes(token)) {
               console.error('FAIL admin missing expected dashboard token: ' + token);
               failed = true;
